@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLESH CHECK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #ff0000;
+      --black: #000000;
+      --white: #ffffff;
+      --gray: #d9d9d9;
+      --light-gray: #e0e0e0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: #1a1a1a;
+      display: flex;
+      justify-content: center;
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+    }
+
+    /* Mobil keret */
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      background-color: var(--red);
+      color: var(--black);
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Fejléc */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--red);
+      padding-top: 14px;
+    }
+
+    .brand-bar {
+      text-align: center;
+      padding: 4px 12px 10px;
+      border-bottom: 3px solid var(--black);
+    }
+
+    .brand-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.65rem;
+      letter-spacing: 2px;
+      color: var(--black);
+      cursor: pointer;
+      display: inline-block;
+      text-transform: uppercase;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0.85),
+        rgba(0,0,0,0.85) 2px,
+        rgba(0,0,0,0.3) 2px,
+        rgba(0,0,0,0.3) 4px
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      user-select: none;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 6px;
+      position: relative;
+    }
+
+    /* Hamburger menü -> nyitva 3 függőleges vonal */
+    .hamburger {
+      width: 34px;
+      height: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: none;
+      border: none;
+      cursor: pointer;
+      z-index: 120;
+      transition: transform 0.25s ease;
+      padding: 0;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background: var(--white);
+      transition: all 0.25s ease;
+    }
+
+    .hamburger.open {
+      transform: rotate(90deg);
+    }
+
+    .nav-icons-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+    }
+
+    .home-btn {
+      position: absolute;
+      left: 14px;
+      top: 108px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--white);
+      display: none;
+      z-index: 105;
+    }
+
+    .home-btn.visible {
+      display: block;
+    }
+
+    /* Keresősáv */
+    .search-bar {
+      display: none;
+      padding: 6px 14px 12px;
+      background: var(--red);
+    }
+
+    .search-bar.open {
+      display: block;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 2px solid var(--black);
+      background: var(--white);
+      color: var(--black);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    /* Menü overlay (elmosódott háttérrel) */
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      max-width: 420px;
+      margin: 0 auto;
+      background: rgba(255, 0, 0, 0.55);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      z-index: 110;
+      display: none;
+      flex-direction: column;
+      padding: 130px 24px 24px;
+    }
+
+    .menu-overlay.open {
+      display: flex;
+    }
+
+    .menu-link {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.5rem;
+      color: var(--white);
+      text-decoration: none;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      text-align: left;
+    }
+
+    .menu-link::before {
+      content: "—";
+      font-size: 1.5rem;
+    }
+
+    /* Nézetek */
+    .view {
+      display: none;
+      padding: 12px 18px 60px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Nyitóoldal */
+    .page-title {
+      text-align: center;
+      font-size: 1.6rem;
+      line-height: 1.25;
+      margin: 12px 0 28px;
+      font-weight: 700;
+    }
+
+    .events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding: 0 18px;
+    }
+
+    .event-card {
+      border: 2px solid var(--black);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      cursor: pointer;
+      background: var(--red);
+      transition: transform 0.15s ease;
+    }
+
+    .event-card:active {
+      transform: scale(0.98);
+    }
+
+    .event-card-info {
+      background: var(--white);
+      padding: 18px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      min-height: 150px;
+    }
+
+    .event-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--black);
+    }
+
+    .event-card-location {
+      font-size: 0.85rem;
+      color: var(--black);
+    }
+
+    .wireframe-img {
+      background: var(--gray);
+      border: 1px solid var(--black);
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 10px;
+      font-size: 0.9rem;
+      color: var(--black);
+      overflow: hidden;
+      min-height: 150px;
+    }
+
+    .wireframe-img svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .wireframe-img span {
+      position: relative;
+      z-index: 2;
+      background: rgba(217, 217, 217, 0.8);
+      padding: 0 4px;
+    }
+
+    /* Esemény oldal */
+    .event-detail-title {
+      text-align: center;
+      font-size: 1.75rem;
+      line-height: 1.2;
+      margin: 26px 0 22px;
+      font-weight: 700;
+    }
+
+    /* Galéria & Háttér (mellé kattintás érzékelő) */
+    .image-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 90;
+      display: none;
+    }
+
+    .image-backdrop.active {
+      display: block;
+    }
+
+    .gallery-wrapper {
+      position: relative;
+      z-index: 95;
+      margin: 0 auto 24px;
+      width: 88%;
+      transition: all 0.25s ease;
+    }
+
+    .gallery-wrapper.expanded {
+      width: 100%;
+      margin-left: -18px;
+      width: calc(100% + 36px);
+      z-index: 108;
+    }
+
+    .gallery-box {
+      width: 100%;
+      height: 210px;
+      background: var(--gray);
+      border: 1px solid var(--black);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0 10px;
+      cursor: pointer;
+      transition: height 0.25s ease;
+      user-select: none;
+    }
+
+    .gallery-wrapper.expanded .gallery-box {
+      height: 300px;
+      margin-bottom: -45px; /* rálóg a leírásra, ahogy a tervrajzon */
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+
+    .gallery-box svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .gallery-label {
+      position: relative;
+      z-index: 2;
+      font-size: 1rem;
+      font-weight: 700;
+      background: rgba(217, 217, 217, 0.85);
+      padding: 2px 8px;
+    }
+
+    .gallery-dots {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      gap: 8px;
+      padding: 4px 10px;
+    }
+
+    .gallery-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.35);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .gallery-dot.active {
+      background: var(--black);
+      transform: scale(1.2);
+    }
+
+    .section-heading {
+      text-align: center;
+      font-size: 1.3rem;
+      text-decoration: underline;
+      margin: 26px 0 14px;
+      font-weight: 700;
+    }
+
+    .body-text {
+      text-align: center;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      padding: 0 14px;
+      font-weight: 700;
+    }
+
+    .tickets-anchor-btn {
+      display: block;
+      margin: 34px auto 24px;
+      background: none;
+      border: none;
+      color: var(--white);
+      font-family: 'Space Mono', monospace;
+      font-size: 1.35rem;
+      text-decoration: underline;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* Jegysorok (ferde bal vonallal) */
+    .tickets-section {
+      padding-top: 20px;
+    }
+
+    .ticket-row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 6px 10px 22px;
+      margin-bottom: 22px;
+      position: relative;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .ticket-row::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      border-bottom: 2px dashed var(--black);
+      pointer-events: none;
+    }
+
+    .ticket-row::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      bottom: -2px;
+      width: 2px;
+      height: 34px;
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--black) 0,
+        var(--black) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+      transform: rotate(-28deg);
+      transform-origin: bottom left;
+      pointer-events: none;
+    }
+
+    .ticket-row.selected::before {
+      border-bottom: 2px solid var(--black);
+    }
+
+    .ticket-row.selected::after {
+      background: var(--black);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      background: none;
+      border: none;
+      color: var(--white);
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .qty-count {
+      min-width: 44px;
+      text-align: center;
+      color: var(--black);
+    }
+
+    /* Összesített ár sáv */
+    .total-bar {
+      margin: 28px 0 18px;
+      padding: 8px 10px 8px 24px;
+      border-top: 2px solid var(--black);
+      border-bottom: 2px solid var(--black);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .total-bar::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--black);
+      transform: skewX(26deg);
+      transform-origin: bottom left;
+    }
+
+    .scroll-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--white);
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+
+    /* Fizetés szekció (csak ha van jegy a kosárban) */
+    .checkout-section {
+      display: none;
+      padding-top: 12px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .checkout-section.visible {
+      display: block;
+    }
+
+    .input-field {
+      width: 82%;
+      display: block;
+      margin: 0 auto 18px;
+      padding: 10px 12px;
+      background: var(--light-gray);
+      border: none;
+      text-align: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.95rem;
+      color: var(--black);
+      outline: none;
+    }
+
+    .input-field::placeholder {
+      color: #222;
+    }
+
+    .input-field.error {
+      outline: 2px solid var(--white);
+      background: #ffe5e5;
+    }
+
+    .pay-btn {
+      width: 82%;
+      display: block;
+      margin: 28px auto 22px;
+      padding: 16px;
+      border-radius: 999px;
+      background: var(--light-gray);
+      border: none;
+      font-family: 'Space Mono', monospace;
+      font-size: 1.65rem;
+      color: var(--black);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .pay-btn:active {
+      transform: scale(0.98);
+    }
+
+    .download-btn {
+      width: 82%;
+      display: block;
+      margin: 0 auto 14px;
+      padding: 10px;
+      background: var(--light-gray);
+      border: none;
+      font-family: 'Space Mono', monospace;
+      font-size: 1.05rem;
+      color: var(--black);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .download-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .checkout-note {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .status-msg {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--white);
+      margin: 8px 0 14px;
+      min-height: 20px;
+    }
+
+    /* Rólunk / Dokumentumok oldal */
+    .info-card {
+      border: 2px solid var(--black);
+      background: var(--white);
+      padding: 18px;
+      margin-top: 18px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .info-card h3 {
+      margin-bottom: 10px;
+      text-decoration: underline;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 22px;
+      color: var(--white);
+      text-decoration: underline;
+      background: none;
+      border: none;
+      font-family: 'Space Mono', monospace;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- Fejléc -->
+    <header>
+      <div class="brand-bar">
+        <div class="brand-logo" onclick="showHome()">FLESH CHECK</div>
+      </div>
+      <div class="nav-bar">
+        <button class="hamburger" id="hamburgerBtn" aria-label="Menü" onclick="toggleMenu()">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="nav-icons-right">
+          <button class="icon-btn" id="searchToggleBtn" aria-label="Keresés" onclick="toggleSearch()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <button class="home-btn" id="homeBtn" aria-label="Vissza a nyitóoldalra" onclick="showHome()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5 9.5V20h5v-6h4v6h5V9.5"></path>
+        </svg>
+      </button>
+      <div class="search-bar" id="searchBar">
+        <input type="text" id="searchInput" placeholder="Keresés eseményre vagy helyszínre..." oninput="filterEvents()" />
+      </div>
+    </header>
+
+    <!-- Lenyíló menü -->
+    <div class="menu-overlay" id="menuOverlay" onclick="closeMenuOnOverlay(event)">
+      <button class="menu-link" onclick="openInfoPage('about')">Rólunk</button>
+      <button class="menu-link" onclick="openInfoPage('docs')">Dokumentumok</button>
+    </div>
+
+    <!-- Háttér a nagyított galéria bezárásához (csak mellé kattintva) -->
+    <div class="image-backdrop" id="imageBackdrop" onclick="closeGallery()"></div>
+
+    <!-- 1. NYITÓOLDAL -->
+    <main id="homeView" class="view active">
+      <h1 class="page-title">Események<br>Budapesten:</h1>
+      <div class="events-list" id="eventsList"></div>
+    </main>
+
+    <!-- 2. ESEMÉNY + JEGYEK + FIZETÉS (egy görgethető oldal) -->
+    <section id="eventView" class="view">
+      <h1 class="event-detail-title" id="detailTitle">Esemény<br>címe</h1>
+
+      <!-- Galéria -->
+      <div class="gallery-wrapper" id="galleryWrapper">
+        <div class="gallery-box" id="galleryBox" onclick="handleGalleryClick(event)">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <line x1="0" y1="0" x2="100" y2="100" stroke="#000" stroke-width="0.6" />
+            <line x1="100" y1="0" x2="0" y2="100" stroke="#000" stroke-width="0.6" />
+          </svg>
+          <span class="gallery-label" id="galleryLabel">Kép 1 / 3</span>
+          <div class="gallery-dots" id="galleryDots">
+            <button class="gallery-dot active" onclick="selectSlide(event, 0)" aria-label="1. kép"></button>
+            <button class="gallery-dot" onclick="selectSlide(event, 1)" aria-label="2. kép"></button>
+            <button class="gallery-dot" onclick="selectSlide(event, 2)" aria-label="3. kép"></button>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-heading">Leírás:</h2>
+      <p class="body-text" id="detailDesc"></p>
+
+      <h2 class="section-heading">helyszín</h2>
+      <p class="body-text" id="detailLocation"></p>
+
+      <button class="tickets-anchor-btn" onclick="scrollToTickets()">Jegyek</button>
+
+      <!-- Jegyek -->
+      <div class="tickets-section" id="ticketsSection">
+        <div id="ticketRows"></div>
+
+        <div class="total-bar">
+          <span>Összesített ár:</span>
+          <span id="totalPriceDisplay">0 Ft</span>
+        </div>
+
+        <div class="scroll-hint" id="scrollHint">
+          Válassz legalább 1 jegyet a fizetéshez.
+        </div>
+      </div>
+
+      <!-- Fizetés (csak akkor jelenik meg, ha van legalább 1 jegy) -->
+      <div class="checkout-section" id="checkoutSection">
+        <h2 class="section-heading">Személyes adatok</h2>
+        <input class="input-field" type="text" id="buyerName" placeholder="Név" />
+        <input class="input-field" type="email" id="buyerEmail" placeholder="Email cím" />
+
+        <h2 class="section-heading">Fizetés</h2>
+        <input class="input-field" type="text" id="cardNumber" placeholder="bankkártya adatok (szám)" maxlength="19" />
+        <input class="input-field" type="text" id="cardMeta" placeholder="bankkártya adatok (HH/ÉÉ CVC)" maxlength="10" />
+
+        <div class="status-msg" id="statusMsg"></div>
+
+        <button class="pay-btn" onclick="processPayment()">Fizetés</button>
+        <button class="download-btn" id="downloadBtn" onclick="downloadTicket()" disabled>Jegyek letöltése</button>
+        <p class="checkout-note">A jegyek Emailban is megérkeznek</p>
+      </div>
+    </section>
+
+    <!-- 3. RÓLUNK / DOKUMENTUMOK -->
+    <section id="infoView" class="view">
+      <h1 class="page-title" id="infoTitle">Rólunk</h1>
+      <div class="info-card" id="infoContent"></div>
+      <button class="back-link" onclick="showHome()">← Vissza az eseményekhez</button>
+    </section>
+  </div>
+
+  <script>
+    const EVENTS = [
+      {
+        id: 1,
+        title: "FLESH NIGHT 01",
+        location: "Dürer Kert, Budapest",
+        description: "Elektronikus és underground zenei est a Dürer Kert nagytermében. Kapunyitás 21:00-kor, több színpaddal és vizuális installációkkal.",
+        locationDetails: "1117 Budapest, Öböl utca 1. Könnyen megközelíthető a 154-es busszal és az 1-es villamossal.",
+        slides: ["Kép 1 / 3 – Nagyszínpad", "Kép 2 / 3 – Fénytechnika", "Kép 3 / 3 – Kerthelyiség"],
+        tickets: [
+          { name: "1. jegy típus", price: 3500 },
+          { name: "2. jegy típus", price: 5000 },
+          { name: "VIP jegy", price: 9500 }
+        ]
+      },
+      {
+        id: 2,
+        title: "STATIC UNDERGROUND",
+        location: "Akvárium Klub, Budapest",
+        description: "Sötét, indusztriális hangzású koncert- és DJ-est Budapest szívében. Különleges élő szettekkel hajnalig.",
+        locationDetails: "1051 Budapest, Erzsébet tér 12. Közvetlenül a Deák Ferenc téri metrócsomópontnál.",
+        slides: ["Kép 1 / 3 – KisHall", "Kép 2 / 3 – DJ pult", "Kép 3 / 3 – Bejárat"],
+        tickets: [
+          { name: "Early Bird", price: 4000 },
+          { name: "Normál jegy", price: 6000 },
+          { name: "Támogatói jegy", price: 11000 }
+        ]
+      },
+      {
+        id: 3,
+        title: "RED ROOM SESSION",
+        location: "A38 Hajó, Budapest",
+        description: "Intim klubhangulat a Dunán ringatózó A38 Hajó gyomrában. Limitált férőhelyes esemény.",
+        locationDetails: "1117 Budapest, Petőfi híd, budai hídfő. Parkolás és villamosmegálló közvetlen közelben.",
+        slides: ["Kép 1 / 3 – Koncertterem", "Kép 2 / 3 – Tetőterasz", "Kép 3 / 3 – Duna-part"],
+        tickets: [
+          { name: "Elővétel I.", price: 3900 },
+          { name: "Elővétel II.", price: 5500 },
+          { name: "Backstage", price: 12000 }
+        ]
+      }
+    ];
+
+    let currentEvent = null;
+    let ticketCounts = [];
+    let currentSlide = 0;
+    let paymentCompleted = false;
+
+    const homeView = document.getElementById("homeView");
+    const eventView = document.getElementById("eventView");
+    const infoView = document.getElementById("infoView");
+    const homeBtn = document.getElementById("homeBtn");
+    const menuOverlay = document.getElementById("menuOverlay");
+    const hamburgerBtn = document.getElementById("hamburgerBtn");
+    const searchBar = document.getElementById("searchBar");
+    const searchInput = document.getElementById("searchInput");
+
+    const galleryWrapper = document.getElementById("galleryWrapper");
+    const imageBackdrop = document.getElementById("imageBackdrop");
+    const galleryLabel = document.getElementById("galleryLabel");
+    const galleryDots = document.querySelectorAll(".gallery-dot");
+
+    function formatFt(num) {
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " Ft";
+    }
+
+    function renderEvents(list) {
+      const container = document.getElementById("eventsList");
+      container.innerHTML = "";
+      if (list.length === 0) {
+        container.innerHTML = `<p class="body-text" style="color:white;">Nincs találat a keresésre.</p>`;
+        return;
+      }
+      list.forEach(ev => {
+        const card = document.createElement("div");
+        card.className = "event-card";
+        card.onclick = () => openEvent(ev.id);
+        card.innerHTML = `
+          <div class="event-card-info">
+            <div class="event-card-title">${ev.title}</div>
+            <div class="event-card-location">${ev.location}</div>
+          </div>
+          <div class="wireframe-img">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              <line x1="0" y1="0" x2="100" y2="100" stroke="#000" stroke-width="0.8" />
+              <line x1="100" y1="0" x2="0" y2="100" stroke="#000" stroke-width="0.8" />
+            </svg>
+            <span>Kép</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function filterEvents() {
+      const q = searchInput.value.toLowerCase().trim();
+      const filtered = EVENTS.filter(ev =>
+        ev.title.toLowerCase().includes(q) || ev.location.toLowerCase().includes(q)
+      );
+      if (!homeView.classList.contains("active")) {
+        showHome(false);
+      }
+      renderEvents(filtered);
+    }
+
+    function toggleSearch() {
+      searchBar.classList.toggle("open");
+      if (searchBar.classList.contains("open")) {
+        searchInput.focus();
+      }
+    }
+
+    function toggleMenu() {
+      const isOpen = menuOverlay.classList.toggle("open");
+      hamburgerBtn.classList.toggle("open", isOpen);
+    }
+
+    function closeMenu() {
+      menuOverlay.classList.remove("open");
+      hamburgerBtn.classList.remove("open");
+    }
+
+    function closeMenuOnOverlay(e) {
+      if (e.target === menuOverlay) closeMenu();
+    }
+
+    function showHome(resetSearch = true) {
+      closeGallery();
+      closeMenu();
+      homeView.classList.add("active");
+      eventView.classList.remove("active");
+      infoView.classList.remove("active");
+      homeBtn.classList.remove("visible");
+      if (resetSearch) {
+        searchInput.value = "";
+        renderEvents(EVENTS);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openEvent(id) {
+      closeGallery();
+      closeMenu();
+      currentEvent = EVENTS.find(e => e.id === id);
+      ticketCounts = currentEvent.tickets.map(() => 0);
+      currentSlide = 0;
+      paymentCompleted = false;
+
+      document.getElementById("detailTitle").innerHTML = currentEvent.title.replace(" ", "<br>");
+      document.getElementById("detailDesc").textContent = currentEvent.description;
+      document.getElementById("detailLocation").textContent = currentEvent.locationDetails;
+      document.getElementById("statusMsg").textContent = "";
+      document.getElementById("downloadBtn").disabled = true;
+
+      updateSlideUI();
+      renderTickets();
+      updateTotalAndCheckout();
+
+      homeView.classList.remove("active");
+      infoView.classList.remove("active");
+      eventView.classList.add("active");
+      homeBtn.classList.add("visible");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openInfoPage(type) {
+      closeGallery();
+      closeMenu();
+      homeView.classList.remove("active");
+      eventView.classList.remove("active");
+      infoView.classList.add("active");
+      homeBtn.classList.add("visible");
+
+      const title = document.getElementById("infoTitle");
+      const content = document.getElementById("infoContent");
+
+      if (type === "about") {
+        title.textContent = "Rólunk";
+        content.innerHTML = `
+          <h3>FLESH CHECK</h3>
+          <p>Budapest független rendezvény- és jegyértékesítő felülete. Célunk, hogy gyorsan, egyszerűen és átláthatóan juthass el a város legjobb underground eseményeire.</p>
+        `;
+      } else {
+        title.textContent = "Dokumentumok";
+        content.innerHTML = `
+          <h3>Szabályzatok</h3>
+          <p>• Általános Szerződési Feltételek (ÁSZF)</p>
+          <p>• Adatkezelési tájékoztató</p>
+          <p>• Jegyvásárlási és visszatérítési feltételek</p>
+        `;
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* Galéria: képre kattintva nagyít / lapoz, mellé kattintva bezár */
+    function handleGalleryClick(e) {
+      // Ha pöttyre kattintottál, azt a selectSlide kezeli
+      if (e.target.closest(".gallery-dot")) return;
+      e.stopPropagation();
+
+      if (!galleryWrapper.classList.contains("expanded")) {
+        // Kicsi -> nagyítás
+        galleryWrapper.classList.add("expanded");
+        imageBackdrop.classList.add("active");
+      } else {
+        // Már nagy -> következő képre lapozás
+        currentSlide = (currentSlide + 1) % currentEvent.slides.length;
+        updateSlideUI();
+      }
+    }
+
+    function selectSlide(e, index) {
+      e.stopPropagation();
+      currentSlide = index;
+      updateSlideUI();
+    }
+
+    function updateSlideUI() {
+      if (!currentEvent) return;
+      galleryLabel.textContent = currentEvent.slides[currentSlide];
+      galleryDots.forEach((dot, idx) => {
+        dot.classList.toggle("active", idx === currentSlide);
+      });
+    }
+
+    function closeGallery() {
+      galleryWrapper.classList.remove("expanded");
+      imageBackdrop.classList.remove("active");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeGallery();
+        closeMenu();
+      }
+    });
+
+    function scrollToTickets() {
+      document.getElementById("ticketsSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    /* Jegyek */
+    function renderTickets() {
+      const container = document.getElementById("ticketRows");
+      container.innerHTML = "";
+      currentEvent.tickets.forEach((t, idx) => {
+        const count = ticketCounts[idx];
+        const row = document.createElement("div");
+        row.className = "ticket-row" + (count > 0 ? " selected" : "");
+        row.innerHTML = `
+          <span>${t.name}</span>
+          <span>${formatFt(t.price)}</span>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty(${idx}, -1)" aria-label="Kevesebb">−</button>
+            <span class="qty-count">${count} db</span>
+            <button class="qty-btn" onclick="changeQty(${idx}, 1)" aria-label="Több">+</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function changeQty(idx, delta) {
+      ticketCounts[idx] = Math.max(0, ticketCounts[idx] + delta);
+      paymentCompleted = false;
+      document.getElementById("downloadBtn").disabled = true;
+      document.getElementById("statusMsg").textContent = "";
+      renderTickets();
+      updateTotalAndCheckout();
+    }
+
+    function updateTotalAndCheckout() {
+      let totalQty = 0;
+      let totalPrice = 0;
+      currentEvent.tickets.forEach((t, idx) => {
+        totalQty += ticketCounts[idx];
+        totalPrice += ticketCounts[idx] * t.price;
+      });
+
+      document.getElementById("totalPriceDisplay").textContent = formatFt(totalPrice);
+
+      const checkout = document.getElementById("checkoutSection");
+      const hint = document.getElementById("scrollHint");
+
+      if (totalQty > 0) {
+        checkout.classList.add("visible");
+        hint.textContent = "↓ Görgess lejjebb a fizetéshez ↓";
+      } else {
+        checkout.classList.remove("visible");
+        hint.textContent = "Válassz legalább 1 jegyet a fizetéshez.";
+      }
+    }
+
+    /* Fizetés */
+    function processPayment() {
+      const nameEl = document.getElementById("buyerName");
+      const emailEl = document.getElementById("buyerEmail");
+      const cardEl = document.getElementById("cardNumber");
+      const metaEl = document.getElementById("cardMeta");
+      const status = document.getElementById("statusMsg");
+
+      [nameEl, emailEl, cardEl, metaEl].forEach(el => el.classList.remove("error"));
+
+      let valid = true;
+      if (!nameEl.value.trim()) { nameEl.classList.add("error"); valid = false; }
+      if (!emailEl.value.includes("@")) { emailEl.classList.add("error"); valid = false; }
+      if (cardEl.value.trim().length < 8) { cardEl.classList.add("error"); valid = false; }
+      if (metaEl.value.trim().length < 3) { metaEl.classList.add("error"); valid = false; }
+
+      if (!valid) {
+        status.textContent = "Kérjük, tölts ki minden mezőt helyesen!";
+        return;
+      }
+
+      paymentCompleted = true;
+      status.textContent = "Sikeres fizetés! A jegyed letölthető.";
+      document.getElementById("downloadBtn").disabled = false;
+    }
+
+    function downloadTicket() {
+      if (!paymentCompleted || !currentEvent) return;
+
+      const name = document.getElementById("buyerName").value.trim();
+      const email = document.getElementById("buyerEmail").value.trim();
+      let lines = [
+        "=== FLESH CHECK - BELÉPŐJEGY ===",
+        `Esemény: ${currentEvent.title}`,
+        `Helyszín: ${currentEvent.location}`,
+        `Vásárló: ${name} (${email})`,
+        "--------------------------------"
+      ];
+
+      let total = 0;
+      currentEvent.tickets.forEach((t, idx) => {
+        if (ticketCounts[idx] > 0) {
+          const sum = ticketCounts[idx] * t.price;
+          total += sum;
+          lines.push(`${t.name}: ${ticketCounts[idx]} db - ${formatFt(sum)}`);
+        }
+      });
+
+      lines.push("--------------------------------");
+      lines.push(`Összesen fizetve: ${formatFt(total)}`);
+      lines.push(`Azonosító: FC-${Date.now().toString().slice(-6)}`);
+
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `flesh-check-jegy-${currentEvent.id}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Indítás
+    renderEvents(EVENTS);
+  </script>
+</body>
+</html>
